@@ -1,0 +1,20 @@
+name: Charan Social Studio Cloud Runner
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  run-studio-queues:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Drain rate-limited DM queue
+        run: |
+          curl --fail-with-body -sS -X POST "${{ secrets.SITE_URL }}/api/cron/drain-queue" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
+
+      - name: Publish due scheduled Reels & Stories
+        run: |
+          curl --fail-with-body -sS -X POST "${{ secrets.SITE_URL }}/api/cron/publish-scheduled" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
