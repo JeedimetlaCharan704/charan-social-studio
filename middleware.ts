@@ -35,7 +35,8 @@ export async function middleware(request: NextRequest) {
   const isExcludedApi =
     pathname.startsWith('/api/webhook') ||
     pathname.startsWith('/api/cron') ||
-    pathname.startsWith('/api/health');
+    pathname.startsWith('/api/health') ||
+    pathname.startsWith('/api/auth/instagram');
 
   if (
     pathname.startsWith('/dashboard') ||

@@ -5,10 +5,39 @@ import { redirect } from 'next/navigation';
 import { encrypt } from '@/lib/crypto';
 import { execute, queryOne } from '@/lib/db';
 import { getGraphBase } from '@/lib/instagram-publisher';
+import { saveMetaAppConfig } from '@/lib/meta-config';
 import { recordAudit } from '@/lib/safety';
 
 function redirectWithError(message: string): never {
   redirect(`/dashboard/settings?error=${encodeURIComponent(message)}`);
+}
+
+export async function saveMetaAppAndConnect(formData: FormData) {
+  const appId = String(formData.get('appId') || '').trim();
+  const appSecret = String(formData.get('appSecret') || '').trim();
+  const startOauth = String(formData.get('startOauth') || '') === '1';
+
+  if (!appId || !appSecret) {
+    redirectWithError('Please enter both Instagram App ID and Instagram App Secret.');
+  }
+
+  await saveMetaAppConfig(appId, appSecret);
+  await recordAudit('auth', 'info', 'Saved Meta App ID & encrypted App Secret', {
+    appId,
+  });
+
+  revalidatePath('/dashboard/settings');
+  revalidatePath('/login');
+
+  if (startOauth) {
+    redirect('/api/auth/instagram/start?mode=connect');
+  }
+
+  redirect(
+    `/dashboard/settings?success=${encodeURIComponent(
+      'Meta App ID & App Secret saved. Now click "Connect with Instagram"!'
+    )}`
+  );
 }
 
 export async function saveInstagramCredentials(formData: FormData) {

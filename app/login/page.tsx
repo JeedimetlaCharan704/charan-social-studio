@@ -1,14 +1,19 @@
 import Link from "next/link";
 import { login } from "./actions";
-import { BrandMark } from "../_components/SocialLinks";
+import { getMetaAppConfig } from "@/lib/meta-config";
+import { BrandMark, SocialIcon } from "../_components/SocialLinks";
 import { ThemeToggle } from "../_components/ThemeToggle";
 import { AlertCircle, Lock } from "lucide-react";
 
-export default function LoginPage({
+export const dynamic = "force-dynamic";
+
+export default async function LoginPage({
   searchParams = {},
 }: {
   searchParams?: { error?: string };
 }) {
+  const metaConfig = await getMetaAppConfig();
+
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#faf9f6] px-5 py-16 dark:bg-[#09090b]">
       <div className="absolute right-5 top-5 sm:right-8 sm:top-8">
@@ -29,7 +34,7 @@ export default function LoginPage({
               Sign in to Charan Social Studio
             </h1>
             <p className="mt-1 text-xs text-[#62625e] dark:text-neutral-400">
-              Enter your dashboard password to continue.
+              Enter your dashboard password or sign in with your Instagram owner account.
             </p>
           </div>
 
@@ -65,6 +70,22 @@ export default function LoginPage({
               Unlock dashboard
             </button>
           </form>
+
+          <div className="mt-4">
+            {metaConfig ? (
+              <a
+                href="/api/auth/instagram/start?mode=login"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#deded7] bg-[#faf9f6] px-4 py-2.5 text-sm font-medium text-[#22221f] transition-colors hover:bg-[#f3f3ee] dark:border-neutral-800 dark:bg-neutral-950 dark:text-white dark:hover:bg-neutral-900"
+              >
+                <SocialIcon network="instagram" className="h-4 w-4" />
+                Sign in with Instagram (@charan_.exe_)
+              </a>
+            ) : (
+              <p className="text-center text-[11px] text-[#8b8b85] dark:text-neutral-500">
+                Unlock with password first, then add Meta App credentials in Settings to enable 1-click Instagram login.
+              </p>
+            )}
+          </div>
 
           <div className="mt-7 border-t border-[#deded7]/60 pt-5 text-center dark:border-neutral-800">
             <Link

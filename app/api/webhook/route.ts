@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { decrypt } from '@/lib/crypto';
+import { getMetaAppConfig } from '@/lib/meta-config';
 import { execute, query, queryOne } from '@/lib/db';
 import {
   handleCommentTrigger,
@@ -28,18 +28,8 @@ export async function GET(request: NextRequest) {
 }
 
 async function resolveAppSecret(): Promise<string | null> {
-  if (process.env.META_APP_SECRET) {
-    return process.env.META_APP_SECRET;
-  }
-  const account = await queryOne<{ encrypted_app_secret: string | null }>(
-    `SELECT encrypted_app_secret FROM accounts WHERE encrypted_app_secret IS NOT NULL ORDER BY created_at DESC LIMIT 1`
-  );
-  if (!account?.encrypted_app_secret) return null;
-  try {
-    return decrypt(account.encrypted_app_secret);
-  } catch {
-    return null;
-  }
+  const cfg = await getMetaAppConfig();
+  return cfg?.appSecret ?? null;
 }
 
 function timingSafeHexMatch(a: string, b: string): boolean {

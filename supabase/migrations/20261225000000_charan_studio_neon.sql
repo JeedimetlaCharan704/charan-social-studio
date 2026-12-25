@@ -177,6 +177,10 @@ CREATE TABLE IF NOT EXISTS audit_log (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Ensure Meta App credential columns exist on safety_settings for OAuth before account connection
+ALTER TABLE safety_settings ADD COLUMN IF NOT EXISTS meta_app_id TEXT;
+ALTER TABLE safety_settings ADD COLUMN IF NOT EXISTS encrypted_meta_app_secret TEXT;
+
 -- Helpful Indexes
 CREATE INDEX IF NOT EXISTS idx_automations_account_active ON automations(account_id, is_active);
 CREATE INDEX IF NOT EXISTS idx_contacts_account_igsid ON contacts(account_id, igsid);
